@@ -1,0 +1,127 @@
+# Modelling summary, DATA_LEVEL = 2304522, MIN_TURBINES = 15
+Wind target: ws_corr = wind_mean - ws_hub_hm; forecast = ws_hub_hm + predicted correction
+Energy target: E_MWh (hourly energy per turbine), XGBoost with MAE loss, 396 trees (early stopping on the CV folds)
+Numeric features (32): ['temperature_2m', 'wind_speed_10m', 'wind_speed_80m', 'fcst_step', 'pressure_msl', 'shear_alpha', 'ws_hub', 'u_10m', 'v_10m', 'u_80m', 'v_80m', 'ws_hub_hm', 'ws_hub_m1', 'ws_hub_p1', 'ws_hub_ddt', 'ws_hub_roll7', 'ws_hub_roll13', 'ws_hub_std7', 'ws_hub_max7', 'ws_hub_min7', 'shear_roll7', 'msl_tend_3h', 'msl_tend_12h', 'msl_curv_3h', 't2m_tend_3h', 'veer_6h', 'vt_hour_sin', 'vt_hour_cos', 'wind_direction_10m_sin', 'wind_direction_10m_cos', 'wind_direction_80m_sin', 'wind_direction_80m_cos']
+Categorical features: none
+Train: 50,722 rows, 1,172 runs, 2024-04-01 to 2025-12-01 (search sample: 50,722 rows)
+Test: 12,947 rows, 294 runs, 2025-12-03 to 2026-04-28; gap 48 h
+CV: 5 folds by runs, validation periods: ['2024-07-08 to 2024-10-13', '2024-10-14 to 2025-01-20', '2025-01-21 to 2025-04-28', '2025-04-28 to 2025-08-13', '2025-08-14 to 2025-12-01']
+Models: ['Ridge', 'RandomForest', 'XGBoost'], N_ITER = 20, feature selection: None
+Best wind model (by CV rmse): XGBoost, params: {'model__colsample_bytree': np.float64(0.7024273291045295), 'model__learning_rate': np.float64(0.011474276591948267), 'model__max_depth': 3, 'model__min_child_weight': 3, 'model__n_estimators': 774, 'model__reg_alpha': np.float64(3.8287268393157046), 'model__reg_lambda': np.float64(0.26675383361699173), 'model__subsample': np.float64(0.8253102287905535)}
+
+## Model comparison, wind correction
+                                     tip  cv_rmse  cv_rmse_std  cv_mae  cv_r2  test_rmse  test_mae  test_r2
+model                                                                                                      
+XGBoost                            model    1.828        0.183   1.390  0.225      1.876     1.457    0.211
+RandomForest                       model    1.842        0.183   1.398  0.213      1.896     1.472    0.194
+Ridge                              model    1.906        0.203   1.468  0.158      2.143     1.679   -0.030
+Climatology (mean correction)  reference    2.102        0.188   1.631 -0.024      2.125     1.667   -0.012
+Raw NWP (ws_hub_hm)            reference    2.524        0.288   1.952 -0.474      2.668     2.125   -0.596
+
+## Test errors, wind speed (ws_hub_hm vs wind_mean)
+All test rows   raw NWP: bias -1.630, MAE 2.125, RMSE 2.668 m/s | XGBoost: bias -0.036, MAE 1.457, RMSE 1.876 m/s
+Day-ahead rows  raw NWP: bias -1.643, MAE 2.190, RMSE 2.759 m/s | XGBoost: bias -0.031, MAE 1.565, RMSE 2.022 m/s (3,170 rows: 00 UTC run, steps 25-48)
+
+## Day-ahead energy error (00 UTC run, steps 25-48), % of rated power; CI = 95 % interval of the difference to raw NWP
+                          NMAE_DA_%  NRMSE_DA_%  skill_vs_raw_%  diff_vs_raw_lo_pp  diff_vs_raw_hi_pp  NMAE_all_test_%
+forecast                                                                                                              
+raw NWP + measured curve      19.22       25.77            0.00               0.00               0.00            18.71
+MOS curve (ws_hub_roll7)      13.05       19.10           32.11              -7.56              -4.86            12.41
+XGBoost wind + curve          12.73       18.20           33.76              -7.73              -5.30            11.81
+XGBoost energy (MAE)          12.56       17.89           34.63              -7.89              -5.45            11.64
+Perfect wind forecast through the measured curve: wind_act 6.39 %, wind_mean 2.40 %
+
+## Permutation importance (test)
+                        rmse_increase     std
+u_80m                          0.0552  0.0064
+ws_hub_roll13                  0.0501  0.0020
+wind_direction_80m_cos         0.0476  0.0019
+ws_hub_max7                    0.0353  0.0020
+v_80m                          0.0253  0.0031
+ws_hub_ddt                     0.0177  0.0020
+temperature_2m                 0.0126  0.0015
+shear_alpha                    0.0100  0.0022
+wind_direction_10m_sin         0.0096  0.0021
+wind_direction_80m_sin         0.0090  0.0020
+wind_direction_10m_cos         0.0084  0.0003
+ws_hub_min7                    0.0072  0.0009
+shear_roll7                    0.0060  0.0014
+msl_tend_12h                   0.0056  0.0005
+ws_hub_p1                      0.0031  0.0004
+wind_speed_10m                 0.0015  0.0005
+v_10m                          0.0014  0.0002
+veer_6h                        0.0012  0.0001
+t2m_tend_3h                    0.0010  0.0002
+ws_hub_std7                    0.0010  0.0001
+msl_tend_3h                    0.0009  0.0003
+vt_hour_sin                    0.0006  0.0005
+fcst_step                      0.0001  0.0001
+ws_hub_hm                      0.0000  0.0001
+ws_hub_roll7                  -0.0001  0.0003
+msl_curv_3h                   -0.0002  0.0002
+ws_hub_m1                     -0.0005  0.0001
+wind_speed_80m                -0.0008  0.0002
+pressure_msl                  -0.0010  0.0006
+vt_hour_cos                   -0.0010  0.0004
+ws_hub                        -0.0011  0.0002
+u_10m                         -0.0028  0.0025
+
+## RMSE by forecast step, 00 UTC run (m/s)
+    raw_NWP_rmse  XGBoost_rmse
+0          2.784         1.812
+1          2.591         1.734
+2          2.552         1.762
+3          2.617         1.738
+4          2.444         1.536
+5          2.545         1.615
+6          2.740         1.807
+7          2.582         1.637
+8          2.493         1.628
+9          2.570         1.615
+10         2.552         1.692
+11         2.429         1.630
+12         2.562         1.774
+13         2.367         1.567
+14         2.304         1.532
+15         2.595         1.891
+16         2.432         1.738
+17         2.731         1.851
+18         2.593         1.827
+19         2.514         1.692
+20         2.580         1.750
+21         2.793         1.982
+22         2.540         1.768
+23         2.834         2.081
+24         2.825         1.899
+25         2.581         1.757
+26         2.594         1.778
+27         2.701         1.770
+28         2.571         1.603
+29         2.747         1.850
+30         2.932         2.018
+31         2.829         1.853
+32         2.674         1.739
+33         2.744         1.841
+34         2.721         2.032
+35         2.601         2.039
+36         2.786         2.307
+37         2.558         2.068
+38         2.520         1.942
+39         2.627         2.065
+40         2.527         1.946
+41         2.850         2.033
+42         2.750         2.056
+43         2.721         1.966
+44         2.757         2.086
+45         2.962         2.205
+46         2.842         2.124
+47         3.215         2.552
+48         3.240         2.584
+
+## Errors by issue month
+            n   bias    mae   rmse
+2025-12  2578 -0.001  1.445  1.870
+2026-01  2774 -0.508  1.643  2.082
+2026-02  2499 -0.006  1.350  1.757
+2026-03  2627  0.126  1.523  1.913
+2026-04  2469  0.256  1.297  1.707

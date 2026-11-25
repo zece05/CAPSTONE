@@ -1,0 +1,19 @@
+# Data preparation summary (df4ml)
+SCADA period: 2024-04-01 00:00:00+00:00 to 2026-05-01 00:00:00+00:00
+Turbines: 21
+10-min SCADA rows: 2,249,858 raw, 2,249,810 after removing duplicates
+Clear 10-min intervals: 90.6%
+Turbine-hours: 375,275 in total, 311,025 fully clear (6 of 6 intervals)
+NWP: 1,515 runs, steps 0-48 h
+Hub height 59 m: calm rows (alpha = 1/7) 4.0%, alpha clipped in 519 rows
+Saved dataset: 1,262,177 rows, 1,487 runs, 21 turbines
+
+## Clear 10-min intervals by wind speed (%)
+wtc_AcWindSp_mean
+(0, 3]      96.3
+(3, 5]      90.7
+(5, 10]     91.5
+(10, 15]    84.4
+(15, 20]    81.8
+(20, 25]    64.3
+(25, 40]    32.5

@@ -1,0 +1,23 @@
+# Imbalance and savings, DATA_LEVEL = farm, day-ahead (00 UTC run, steps 25-48)
+Test period 2025-12-03 to 2026-04-30: 3,051 hours with prices, 58,408 MWh produced
+Cost = (MID - SIP) x (actual - nominated), GB single imbalance price; naive = |imbalance| x monthly price
+
+## Totals
+           imbalance_MWh  imbalance_pct_of_energy  settled_cost_GBP  naive_cost_GBP  imbalance_reduction_vs_raw_pct  settled_saving_vs_raw_GBP  naive_saving_vs_raw_GBP
+raw NWP          16799.8                     28.8           17177.0       1461406.2                             0.0                        0.0                      0.0
+MOS curve        15534.1                     26.6           21444.0       1350069.6                             7.5                    -4267.1                 111336.6
+ML wind          15648.4                     26.8           15835.4       1360357.2                             6.9                     1341.6                 101049.0
+ML energy        15440.5                     26.4           15615.6       1343155.8                             8.1                     1561.3                 118250.3
+
+## By month
+         raw NWP imbalance MWh  MOS curve imbalance MWh  ML wind imbalance MWh  ML energy imbalance MWh  market price GBP/MWh  mean |MID - SIP| GBP/MWh  settled saving ML energy vs raw GBP
+month                                                                                                                                                                                       
+2025-12                 2734.0                   2584.4                 2506.0              2489.399902                  75.4                      12.1                                401.9
+2026-01                 4100.1                   3571.0                 3764.3              3746.899902                  95.3                      12.9                                277.0
+2026-02                 3880.0                   3573.7                 3706.7              3611.000000                  79.7                      10.7                                517.8
+2026-03                 3473.0                   3345.9                 3215.9              3211.300049                  96.3                      15.1                                243.2
+2026-04                 2612.7                   2458.9                 2455.5              2381.899902                  84.6                      17.1                                121.6
+
+Imbalance reduction ML energy vs raw NWP: 8.1 % (1,359 MWh); MOS curve alone: 7.5 %
+Settled saving: 1,561 GBP (0.03 GBP per MWh produced, ~4,483 GBP per year)
+Naive upper bound: 118,250 GBP (not a cost under single pricing)
